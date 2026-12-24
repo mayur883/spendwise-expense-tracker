@@ -70,8 +70,8 @@ flowchart LR
 
 ### Project Structure
 
-
-
+```text
+.
 ├── package.json                     # Root scripts (install:all, dev, build, start, seed, test)
 ├── server/
 │   ├── .env.example                 # Environment template
