@@ -1,16 +1,23 @@
-import { createApp } from '../server/src/app.js';
-import { connectDatabase } from '../server/src/config/db.js';
+let appPromise = null;
 
-const app = createApp();
-let dbPromise = null;
-
-export default async function handler(req, res) {
-  if (!dbPromise) {
-    dbPromise = connectDatabase().catch((err) => {
-      dbPromise = null;
+async function getApp() {
+  if (!appPromise) {
+    appPromise = (async () => {
+      const [{ createApp }, { connectDatabase }] = await Promise.all([
+        import('../server/src/app.js'),
+        import('../server/src/config/db.js'),
+      ]);
+      await connectDatabase();
+      return createApp();
+    })().catch((err) => {
+      appPromise = null;
       throw err;
     });
   }
-  await dbPromise;
-  return app(req, res);
+  return appPromise;
 }
+
+module.exports = async function handler(req, res) {
+  const app = await getApp();
+  return app(req, res);
+};
